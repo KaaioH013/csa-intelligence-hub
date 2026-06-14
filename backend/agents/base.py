@@ -1,42 +1,45 @@
-"""Base agent class with Gemini client and deterministic fallback support."""
+"""Base agent class with Gemini REST API and deterministic fallback support."""
 
 import os
 import json
+import httpx
 from typing import Dict, Any, Optional
 
 
 class BaseAgent:
-    """Base class for all agents. Handles Gemini client lifecycle and fallback."""
+    """Base class for all agents. Handles Gemini REST API calls and fallback."""
 
     def __init__(self):
         self.api_key = os.getenv("GEMINI_API_KEY")
-        self._client = None
-
-    @property
-    def client(self):
-        if self._client is None and self.api_key:
-            try:
-                from google import genai
-                self._client = genai.Client(api_key=self.api_key)
-            except ImportError:
-                pass
-        return self._client
 
     @property
     def has_ai(self) -> bool:
-        return self.client is not None and bool(self.api_key)
+        return bool(self.api_key)
 
-    def call_gemini(self, prompt: str, model: str = "gemini-2.0-flash") -> Optional[str]:
-        """Call Gemini API. Returns None on failure (caller should use fallback)."""
-        if not self.client:
+    def call_gemini(self, prompt: str, model: str = "gemini-2.5-flash") -> Optional[str]:
+        """Call Gemini REST API. Returns None on failure (caller should use fallback)."""
+        if not self.api_key:
             return None
         try:
-            response = self.client.models.generate_content(
-                model=model,
-                contents=prompt,
-                config={"response_mime_type": "application/json"},
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            body = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json"},
+            }
+            response = httpx.post(
+                url,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-goog-api-key": self.api_key,
+                },
+                json=body,
+                timeout=30,
             )
-            return response.text
+            if response.status_code != 200:
+                print(f"[{self.__class__.__name__}] Gemini error {response.status_code}: {response.text[:200]}")
+                return None
+            data = response.json()
+            return data["candidates"][0]["content"]["parts"][0]["text"]
         except Exception as e:
             print(f"[{self.__class__.__name__}] Gemini call failed: {e}")
             return None
