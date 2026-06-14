@@ -62,6 +62,7 @@ class Score(Base):
     fit_score = Column(Float, default=0)
     icp_score = Column(Float, default=0)
     ranking_score = Column(Float, default=0)
+    why_now_score = Column(Float, default=0)
     classification = Column(String, nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 

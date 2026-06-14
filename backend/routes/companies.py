@@ -36,7 +36,7 @@ def list_companies(
             "segment": c.segment,
             "status": c.status,
             "fit_score": c.score.fit_score if c.score else None,
-            "why_now_score": None,
+            "why_now_score": c.score.why_now_score if c.score else None,
             "classification": c.score.classification if c.score else None,
             "website": c.website,
         }
@@ -93,6 +93,7 @@ def get_company(company_id: int, db: Session = Depends(get_db)):
             "fit_score": company.score.fit_score,
             "icp_score": company.score.icp_score,
             "ranking_score": company.score.ranking_score,
+            "why_now_score": company.score.why_now_score,
             "classification": company.score.classification,
         } if company.score else None,
         "contacts": [
@@ -241,6 +242,9 @@ def analyze_company(company_id: int, db: Session = Depends(get_db)):
         "complexity": analysis_result.get("complexity", ""),
         "opportunities": opportunities,
     })
+
+    # Store why_now_score in the Score record
+    company.score.why_now_score = why_now_result.get("why_now_score", 0)
 
     # 5. Commercial Strategist
     cs = CommercialStrategist()

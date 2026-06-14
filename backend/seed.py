@@ -36,6 +36,7 @@ SEED_COMPANIES = [
             "fit_score": 77.25,
             "icp_score": 100.0,
             "ranking_score": 84.07,
+            "why_now_score": 90,
             "classification": "A",
         },
         "contacts": [
@@ -76,6 +77,7 @@ SEED_COMPANIES = [
             "fit_score": 57.65,
             "icp_score": 95.0,
             "ranking_score": 68.85,
+            "why_now_score": 55,
             "classification": "B",
         },
         "contacts": [
@@ -113,6 +115,7 @@ SEED_COMPANIES = [
             "fit_score": 59.0,
             "icp_score": 85.0,
             "ranking_score": 66.8,
+            "why_now_score": 70,
             "classification": "B",
         },
         "contacts": [

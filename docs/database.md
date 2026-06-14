@@ -74,6 +74,7 @@
 | `fit_score` | FLOAT | default=0 | Fit Score (composto) |
 | `icp_score` | FLOAT | default=0 | ICP Score |
 | `ranking_score` | FLOAT | default=0 | Ranking Final |
+| `why_now_score` | FLOAT | default=0 | Why Now Score |
 | `classification` | TEXT | nullable | A+, A, B, C, D |
 | `created_at` | DATETIME | server_default=now() | — |
 

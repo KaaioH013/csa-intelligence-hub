@@ -53,6 +53,7 @@ export interface Scores {
   fit_score: number;
   icp_score: number;
   ranking_score: number;
+  why_now_score: number;
   classification: string;
 }
 
