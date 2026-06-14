@@ -1,0 +1,66 @@
+---
+alwaysApply: true
+---
+
+# Database Rules — CSA Intelligence Hub
+
+## Stack
+
+- SQLite via SQLAlchemy 2.0 ORM
+- Engine: `create_engine(DATABASE_URL, connect_args={"check_same_thread": False})`
+- Session: `sessionmaker(autocommit=False, autoflush=False)`
+
+## Schema (6 tabelas)
+
+### companies
+- PK: `id` (autoincrement)
+- `name` NOT NULL
+- `status` NOT NULL, default `"DISCOVERED"`
+- Relacionamentos: evidence_list (1:N), analysis (1:1), score (1:1), contacts (1:N), activities (1:N)
+
+### evidences
+- FK: `company_id` → companies.id
+- `evidence_type` NOT NULL
+- `confidence` FLOAT 0.0–1.0
+
+### analysis
+- FK: `company_id` UNIQUE (1:1)
+- `likely_pains` e `opportunities` como TEXT (JSON string)
+- Usar `json.dumps()` ao salvar, `json.loads()` ao ler
+
+### scores
+- FK: `company_id` UNIQUE (1:1)
+- 5 dimensões: complexity, pain, digital, financial, urgency (0–100)
+- fit_score, icp_score, ranking_score, classification
+
+### contacts
+- FK: `company_id`
+- `decision_maker` BOOLEAN
+
+### activities
+- FK: `company_id`
+- type, status, notes, created_at
+
+## Pipeline Statuses
+
+```
+DISCOVERED → ANALYZED → SCORED → QUALIFIED → READY_TO_CONTACT
+→ CONTACTED → RESPONDED → MEETING → OPPORTUNITY → WON / LOST
+```
+
+## Regras
+
+1. SEMPRE usar `check_same_thread=False` — obrigatório para SQLite + FastAPI
+2. NUNCA remover relacionamentos existentes sem avaliar impacto
+3. `likely_pains` e `opportunities` são strings JSON — fazer parse ao ler
+4. Cascade delete: remover Company remove todas as relações
+5. `init_db()` chamado no lifespan do FastAPI
+6. Seed via `python seed.py` — não recria se já houver dados
+7. Migrations: SQLAlchemy `create_all` no startup (adequado para MVP)
+
+## Adicionar Nova Tabela
+
+1. Criar classe em `models.py` herdando de `Base`
+2. Adicionar relacionamento na tabela pai (se aplicável)
+3. NÃO esquecer `ForeignKey` com `ondelete` apropriado
+4. Atualizar `docs/database.md`

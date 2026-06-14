@@ -1,0 +1,70 @@
+---
+alwaysApply: true
+---
+
+# Backend Rules — CSA Intelligence Hub
+
+## Stack
+
+- Python 3.11+
+- FastAPI 0.137
+- SQLAlchemy 2.0 (ORM)
+- SQLite (banco)
+- uv (gerenciador de pacotes)
+- Pydantic 2.0
+
+## Estrutura
+
+- `backend/main.py` — entrypoint FastAPI + CORS + lifespan
+- `backend/database.py` — engine SQLAlchemy + `init_db()` + `get_db()`
+- `backend/models.py` — ORM: Company, Evidence, Analysis, Score, Contact, Activity
+- `backend/agents/` — 7 agentes (base.py + 6 especializados)
+- `backend/routes/` — companies.py, pipeline.py, agents.py
+
+## Padrões
+
+### Agentes
+- Todo agente herda de `BaseAgent`
+- Implementa `run(data: dict) -> dict`
+- Chama Gemini via `self.call_gemini(prompt)` — retorna None se falhar
+- Se `self.has_ai` for False → usar `self._fallback()`
+- Gemini modelo padrão: `gemini-2.5-flash`
+
+### Rotas
+- Usar `Depends(get_db)` para injeção de sessão
+- Prefixo: `/api/companies`, `/api`
+- Retornar dicionários (FastAPI converte para JSON)
+- Erros: `raise HTTPException(status_code=..., detail=...)`
+
+### Banco
+- `check_same_thread=False` no engine SQLite (obrigatório para FastAPI)
+- `cascade="all, delete-orphan"` nas relações
+- Campos JSON (`likely_pains`, `opportunities`) armazenar com `json.dumps()`
+
+## Comandos
+
+```bash
+# Instalar dependências
+cd backend && uv sync
+
+# Rodar servidor
+uv run uvicorn main:app --port 8000 --reload
+
+# Rodar testes
+uv run pytest tests/ -v
+
+# Seed do banco
+uv run python seed.py
+
+# Verificar health
+curl http://localhost:8000/api/health
+```
+
+## Regras Importantes
+
+1. NUNCA remover o `check_same_thread=False` — SQLite quebra sem isso no FastAPI
+2. NUNCA alterar a assinatura de `run(data: dict) -> dict` nos agentes
+3. NUNCA fazer Score Engine chamar IA — é 100% determinístico
+4. SEMPRE manter fallback determinístico em agentes com IA
+5. CORS em `main.py` deve incluir `localhost:3000` e `localhost:3001`
+6. Chave Gemini usa header `X-goog-api-key` (não query param)

@@ -1,0 +1,89 @@
+---
+alwaysApply: true
+---
+
+# Frontend Rules — CSA Intelligence Hub
+
+## Stack
+
+- Next.js 16.2.9 (App Router)
+- TypeScript 5.x
+- TailwindCSS 4.x
+- shadcn/ui (componentes)
+- Lucide React (ícones)
+
+## Estrutura
+
+- `src/app/layout.tsx` — layout com sidebar
+- `src/app/page.tsx` — Dashboard
+- `src/app/leads/page.tsx` — Tabela de leads
+- `src/app/companies/[id]/page.tsx` — Detalhe empresa
+- `src/app/pipeline/page.tsx` — Kanban
+- `src/app/follow-up/page.tsx` — Follow-up
+- `src/lib/api.ts` — API client tipado
+- `src/lib/types.ts` — TypeScript interfaces
+
+## Identidade Visual (Brand Book V3)
+
+### Paleta — USAR EXATAMENTE ESTAS CORES
+| Uso | Classe Tailwind |
+|-----|----------------|
+| Fundo | `bg-[#F5F0E8]` |
+| Cards | `bg-white` |
+| Títulos | `text-[#1D2A24]` |
+| Texto corpo | `text-[#2F3632]` |
+| Texto secundário | `text-[#7D827E]` |
+| CTAs / ações | `bg-[#C9784E]` / `text-[#C9784E]` |
+| Sidebar | `bg-[#1D2A24]` |
+| Sidebar texto | `text-[#F5F0E8]` |
+| Sidebar hover | `bg-[#2A3A31]` |
+| Bordas | `border-[#E8E3D8]` |
+| Ícones secundários | `text-[#A7B0A5]` |
+| Erro | `text-[#B91C1C]` |
+
+### Tipografia
+- Títulos: `font-heading` (Plus Jakarta Sans, 600-700)
+- Corpo: `font-sans` (Inter, 400-500)
+- Labels: `font-heading font-semibold text-[11px] uppercase tracking-[0.08em]`
+
+### NUNCA USAR
+- ❌ Tema dark (`dark:` / `bg-zinc-950` / `text-zinc-100`)
+- ❌ Neon, glow, gradientes aleatórios
+- ❌ Cores fora da paleta oficial
+- ❌ Animações excessivas
+- ❌ Texto minúsculo (< 10px exceto labels)
+- ❌ Cards oversized
+
+## Padrões
+
+### Páginas
+- Usar `"use client"` quando precisar de `useState`/`useEffect`
+- Fetch via `src/lib/api.ts` — NUNCA fetch direto
+- Sempre implementar estados: loading, empty, error
+
+### Componentes shadcn/ui
+- Importar de `@/components/ui/<nome>`
+- Usar variantes nativas: `variant="outline"`, `size="sm"`
+- NÃO criar componentes customizados desnecessários
+
+### API Client
+```typescript
+import { api } from "@/lib/api";
+// api.getDashboard(), api.getCompanies(), api.getCompany(id), etc.
+```
+
+## Comandos
+
+```bash
+cd frontend && npm run dev     # dev server :3000
+cd frontend && npm run build   # build produção
+```
+
+## Regras Importantes
+
+1. SEMPRE usar a paleta CSA — nunca inventar cores
+2. SEMPRE usar font-heading para títulos, font-sans para corpo
+3. Nunca usar `fetch()` direto — sempre via `src/lib/api.ts`
+4. Todo componente com fetch deve ter estados de loading/error/empty
+5. Manter tipografia legível — seguir escala do Brand Book
+6. Sidebar é fixa com `w-60` e `bg-[#1D2A24]`

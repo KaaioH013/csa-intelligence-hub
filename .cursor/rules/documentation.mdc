@@ -1,0 +1,63 @@
+---
+alwaysApply: true
+---
+
+# Documentation Rules — CSA Intelligence Hub
+
+## Estrutura da Documentação
+
+```
+docs/
+├── index.md              ← Ponto central (ler primeiro)
+├── project-context.md    ← Identidade, posicionamento, stack
+├── memory.md             ← Estado atual, decisões recentes
+├── roadmap.md            ← Planejamento
+├── architecture.md       ← Diagramas, estrutura
+├── decisions.md          ← Decisões técnicas
+├── agents.md             ← Documentação dos 7 agentes
+├── api.md                ← Referência REST
+├── database.md           ← Schema e relacionamentos
+├── business-rules.md     ← Regras de negócio
+├── integrations.md       ← APIs externas
+├── deployment.md         ← Deploy e CI/CD
+├── troubleshooting.md    ← Problemas comuns
+└── superpowers/
+    ├── specs/            ← Design specs
+    └── plans/            ← Implementation plans
+```
+
+## Regras Obrigatórias
+
+1. **NUNCA apagar documentação** sem justificativa clara
+2. **SEMPRE atualizar `memory.md`** após mudanças significativas
+3. **SEMPRE atualizar `roadmap.md`** ao concluir ou adicionar funcionalidades
+4. **SEMPRE registrar decisões** em `decisions.md` (template no final do arquivo)
+5. **SEMPRE atualizar `architecture.md`** se a estrutura de diretórios ou fluxo mudar
+6. **SEMPRE atualizar `api.md`** ao adicionar/modificar endpoints
+7. **SEMPRE atualizar `database.md`** ao alterar schema
+8. **SEMPRE atualizar `agents.md`** ao modificar comportamento de agentes
+9. **Antes de implementar**, consultar `docs/index.md`
+10. **`docs/index.md`** é a porta de entrada — deve estar sempre atualizado
+
+## Template para Memory Update
+
+```markdown
+## [Data] — [Título da mudança]
+
+**O que mudou:** [Descrição]
+**Arquivos afetados:** [Lista]
+**Impacto:** [Alto/Médio/Baixo]
+**Próximos passos:** [Se aplicável]
+```
+
+## Template para Decision Record
+
+```markdown
+## YYYY-MM-DD — Título
+
+**Decisão:** O que foi decidido
+**Alternativas:** Opções rejeitadas
+**Motivo:** Por que esta opção
+**Impacto:** O que muda
+**Risco:** Pontos de atenção
+```

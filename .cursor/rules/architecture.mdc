@@ -1,0 +1,60 @@
+---
+alwaysApply: true
+---
+
+# Architecture Rules — CSA Intelligence Hub
+
+## Padrão Geral
+
+- **Monorepo:** `/backend` + `/frontend` na raiz
+- **Comunicação:** REST JSON entre frontend e backend
+- **Backend:** FastAPI + SQLAlchemy + SQLite
+- **Frontend:** Next.js 16 App Router + shadcn/ui
+- **IA:** Gemini 2.5 Flash via REST API
+
+## Agentes
+
+1. Cada agente = um arquivo em `backend/agents/`
+2. Herdar de `BaseAgent` (base.py)
+3. Método `run(data: dict) -> dict`
+4. Se tem API key → chama Gemini → se falhar → usa fallback
+5. Se não tem API key → usa fallback direto
+6. Score Engine é 100% determinístico — NUNCA chama IA
+7. Agentes não modificam dados de outros agentes
+
+## API
+
+- Rotas em `backend/routes/` — um arquivo por domínio
+- Prefixo `/api/` para todos os endpoints
+- `Depends(get_db)` para injeção de DB
+- Retornar dict (FastAPI serializa para JSON)
+
+## Frontend
+
+- Páginas em `src/app/` (App Router)
+- Componentes shadcn/ui em `src/components/ui/`
+- API client em `src/lib/api.ts`
+- Tipos em `src/lib/types.ts`
+- "use client" apenas quando necessário (useState, useEffect, eventos)
+
+## Banco
+
+- 6 tabelas com relacionamentos via SQLAlchemy ORM
+- Cascade delete em todas as relações
+- JSON fields como TEXT com serialize/deserialize manual
+
+## Anti-Padrões (NUNCA FAZER)
+
+- ❌ Acessar banco direto do frontend
+- ❌ Criar endpoints fora de `routes/`
+- ❌ Agente modificar output de outro agente
+- ❌ Score Engine usar IA
+- ❌ Hardcodar cores fora da paleta CSA
+- ❌ Criar componentes customizados quando shadcn/ui já oferece
+- ❌ Fetch direto no frontend (usar `src/lib/api.ts`)
+
+## Adicionar Novo Recurso
+
+1. **Backend:** Model → Agent (se IA) → Route → Test
+2. **Frontend:** Type → API method → Page/Component
+3. **Docs:** Atualizar api.md, database.md (se schema), architecture.md
