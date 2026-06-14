@@ -22,6 +22,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+from routes.companies import router as companies_router
+from routes.pipeline import router as pipeline_router
+from routes.agents import router as agents_router
+
+app.include_router(companies_router)
+app.include_router(pipeline_router)
+app.include_router(agents_router)
+
 @app.get("/api/health")
 def health():
     return {"status": "ok", "version": "0.1.0"}
