@@ -8,8 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { api } from "@/lib/api";
 import type { CompanyDetail } from "@/lib/types";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Sparkles, MessageCircle } from "lucide-react";
 import Link from "next/link";
+
+const STATUS_LABELS: Record<string, string> = {
+  DISCOVERED: "Descoberto", ANALYZED: "Analisado", SCORED: "Pontuado",
+  QUALIFIED: "Qualificado", READY_TO_CONTACT: "Pronto p/ Contato",
+  CONTACTED: "Contatado", RESPONDED: "Respondeu", MEETING: "Reunião",
+  OPPORTUNITY: "Oportunidade", WON: "Ganhou", LOST: "Perdeu",
+};
 
 export default function CompanyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -21,133 +28,144 @@ export default function CompanyDetailPage() {
   const [error, setError] = useState<string | null>(null);
 
   const loadCompany = () => {
+    setLoading(true);
     api.getCompany(Number(id))
       .then(setCompany)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => {
-    loadCompany();
-  }, [id]);
+  useEffect(() => { loadCompany(); }, [id]);
 
   const handleAnalyze = async () => {
     setAnalyzing(true);
-    try {
-      await api.analyzeCompany(Number(id));
-      loadCompany();
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setAnalyzing(false);
-    }
+    try { await api.analyzeCompany(Number(id)); loadCompany(); }
+    catch (e: any) { setError(e.message); }
+    finally { setAnalyzing(false); }
   };
 
   const handleGenerateMessages = async () => {
     setGenerating(true);
-    try {
-      const msgs = await api.getMessages(Number(id));
-      setMessages(msgs);
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setGenerating(false);
-    }
+    try { const msgs = await api.getMessages(Number(id)); setMessages(msgs); }
+    catch (e: any) { setError(e.message); }
+    finally { setGenerating(false); }
   };
 
-  if (loading) return <div className="text-zinc-400">Carregando...</div>;
-  if (error) return <div className="text-red-400">Erro: {error}</div>;
-  if (!company) return <div className="text-zinc-400">Empresa não encontrada.</div>;
+  if (loading) return <div className="p-8 text-[#A7B0A5] text-sm">Carregando...</div>;
+  if (error) return <div className="p-8 text-[#B91C1C]">Erro: {error}</div>;
+  if (!company) return <div className="p-8 text-[#A7B0A5]">Empresa não encontrada.</div>;
 
   return (
-    <div className="max-w-4xl">
-      <Link href="/leads" className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-zinc-200 mb-6">
-        <ArrowLeft className="w-4 h-4" />
-        Voltar para Leads
+    <div className="p-8 max-w-4xl">
+      {/* Back */}
+      <Link href="/leads" className="inline-flex items-center gap-2 text-sm text-[#A7B0A5] hover:text-[#2F3632] transition-colors mb-6">
+        <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+        Leads
       </Link>
 
-      <div className="flex items-start justify-between mb-6">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold">{company.name}</h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            {company.city}{company.state ? `, ${company.state}` : ""} · {company.segment}
+          <p className="text-xs tracking-[0.15em] uppercase text-[#A7B0A5] font-heading font-semibold mb-1">
+            {company.segment}
+          </p>
+          <h1 className="text-[28px] font-heading font-bold text-[#1D2A24] tracking-[-0.02em]">
+            {company.name}
+          </h1>
+          <p className="text-[#7D827E] text-base mt-1">
+            {company.city}{company.state ? `, ${company.state}` : ""}
+            {company.website && <span className="text-[#C5BFB2]"> · {company.website}</span>}
           </p>
         </div>
-        <Badge variant="outline" className="text-xs border-zinc-700 text-zinc-400">
-          {company.status.replace(/_/g, " ")}
-        </Badge>
+        <span className="text-[11px] font-heading font-semibold text-[#1D2A24] uppercase tracking-[0.05em] bg-[#F5F0E8] px-3 py-1.5 rounded-md">
+          {STATUS_LABELS[company.status] || company.status}
+        </span>
       </div>
 
+      {/* Scores section */}
       {company.scores && (
-        <div className="grid grid-cols-5 gap-3 mb-6">
-          {[
-            { label: "Complexidade", value: company.scores.complexity_score },
-            { label: "Dor", value: company.scores.pain_score },
-            { label: "Digital", value: company.scores.digital_score },
-            { label: "Financeiro", value: company.scores.financial_score },
-            { label: "Urgência", value: company.scores.urgency_score },
-          ].map((s) => (
-            <Card key={s.label} className="bg-zinc-900 border-zinc-800">
-              <CardContent className="p-3 text-center">
-                <div className="text-xs text-zinc-500 mb-1">{s.label}</div>
-                <div className="text-lg font-bold">{s.value.toFixed(0)}</div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+        <>
+          <div className="grid grid-cols-5 gap-3 mb-6">
+            {[
+              { label: "Complexidade", value: company.scores.complexity_score },
+              { label: "Dor", value: company.scores.pain_score },
+              { label: "Digital", value: company.scores.digital_score },
+              { label: "Financeiro", value: company.scores.financial_score },
+              { label: "Urgência", value: company.scores.urgency_score },
+            ].map((s) => (
+              <Card key={s.label} className="bg-white border-[#E8E3D8] shadow-none">
+                <CardContent className="p-4 text-center">
+                  <div className="text-[10px] font-heading font-semibold text-[#A7B0A5] uppercase tracking-[0.08em] mb-1.5">
+                    {s.label}
+                  </div>
+                  <div className="text-xl font-heading font-bold text-[#1D2A24]">
+                    {s.value.toFixed(0)}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
 
-      {company.scores && (
-        <div className="flex items-center gap-4 mb-6 p-4 bg-zinc-900 border border-zinc-800 rounded-lg">
-          <div className="text-center">
-            <div className="text-xs text-zinc-500">Fit Score</div>
-            <div className="text-2xl font-bold text-emerald-400">{company.scores.fit_score.toFixed(0)}</div>
-          </div>
-          <Separator orientation="vertical" className="h-10" />
-          <div className="text-center">
-            <div className="text-xs text-zinc-500">ICP</div>
-            <div className="text-2xl font-bold text-blue-400">{company.scores.icp_score.toFixed(0)}</div>
-          </div>
-          <Separator orientation="vertical" className="h-10" />
-          <div className="text-center">
-            <div className="text-xs text-zinc-500">Ranking</div>
-            <div className="text-2xl font-bold">{company.scores.ranking_score.toFixed(0)}</div>
-          </div>
-          <Separator orientation="vertical" className="h-10" />
-          <div>
-            <Badge className="text-lg px-3 py-1 bg-emerald-500/10 text-emerald-400 border-emerald-400/30">
+          {/* Main score card */}
+          <div className="flex items-center gap-6 mb-8 p-5 bg-white border border-[#E8E3D8] rounded-lg">
+            <div className="text-center">
+              <div className="text-[10px] font-heading font-semibold text-[#A7B0A5] uppercase tracking-[0.08em] mb-1">Fit Score</div>
+              <div className="text-2xl font-heading font-bold text-[#1D2A24]">{company.scores.fit_score.toFixed(0)}</div>
+            </div>
+            <Separator orientation="vertical" className="h-10 bg-[#E8E3D8]" />
+            <div className="text-center">
+              <div className="text-[10px] font-heading font-semibold text-[#A7B0A5] uppercase tracking-[0.08em] mb-1">ICP</div>
+              <div className="text-2xl font-heading font-bold text-[#1D2A24]">{company.scores.icp_score.toFixed(0)}</div>
+            </div>
+            <Separator orientation="vertical" className="h-10 bg-[#E8E3D8]" />
+            <div className="text-center">
+              <div className="text-[10px] font-heading font-semibold text-[#A7B0A5] uppercase tracking-[0.08em] mb-1">Ranking</div>
+              <div className="text-2xl font-heading font-bold text-[#1D2A24]">{company.scores.ranking_score.toFixed(0)}</div>
+            </div>
+            <Separator orientation="vertical" className="h-10 bg-[#E8E3D8]" />
+            <Badge className={`text-sm font-heading font-bold px-4 py-2 border ${
+              company.scores.classification === "A+" ? "bg-[#1D2A24] text-[#F5F0E8] border-[#1D2A24]" :
+              company.scores.classification === "A" ? "bg-[#2A3A31] text-[#F5F0E8] border-[#2A3A31]" :
+              "bg-[#F5F0E8] text-[#1D2A24] border-[#E8E3D8]"
+            }`}>
               {company.scores.classification}
             </Badge>
           </div>
-        </div>
+        </>
       )}
 
+      {/* Analysis + Evidences */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {company.analysis && (
-          <Card className="bg-zinc-900 border-zinc-800">
-            <CardHeader>
-              <CardTitle className="text-sm">Análise</CardTitle>
+          <Card className="bg-white border-[#E8E3D8] shadow-none">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-heading font-semibold text-[#1D2A24]">Diagnóstico</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-zinc-300">{company.analysis.summary}</p>
-              <div className="text-xs text-zinc-500">
-                Porte: {company.analysis.estimated_size} · Complexidade: {company.analysis.complexity}
+              <p className="text-sm text-[#2F3632] leading-relaxed">{company.analysis.summary}</p>
+              <div className="flex gap-3 text-xs text-[#A7B0A5]">
+                <span>Porte: <strong className="text-[#2F3632]">{company.analysis.estimated_size}</strong></span>
+                <span>Complexidade: <strong className="text-[#2F3632]">{company.analysis.complexity}</strong></span>
               </div>
             </CardContent>
           </Card>
         )}
 
         {(company.evidences?.length ?? 0) > 0 && (
-          <Card className="bg-zinc-900 border-zinc-800">
-            <CardHeader>
-              <CardTitle className="text-sm">Evidências</CardTitle>
+          <Card className="bg-white border-[#E8E3D8] shadow-none">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-heading font-semibold text-[#1D2A24]">Evidências</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
                 {company.evidences!.map((ev, i) => (
-                  <div key={i} className="flex items-center justify-between text-sm">
-                    <span className="text-zinc-300 capitalize">{ev.evidence_type}</span>
-                    <Badge variant="outline" className="text-xs border-zinc-700">
+                  <div key={i} className="flex items-center justify-between text-sm py-1.5">
+                    <span className="text-[#2F3632] capitalize font-medium">{ev.evidence_type}</span>
+                    <Badge variant="outline" className={`text-[10px] font-heading font-semibold border ${
+                      ev.confidence >= 0.8 ? "border-[#1D2A24] text-[#1D2A24]" :
+                      ev.confidence >= 0.5 ? "border-[#C9784E] text-[#C9784E]" :
+                      "border-[#E8E3D8] text-[#A7B0A5]"
+                    }`}>
                       {(ev.confidence * 100).toFixed(0)}%
                     </Badge>
                   </div>
@@ -158,58 +176,108 @@ export default function CompanyDetailPage() {
         )}
       </div>
 
+      {/* Pains + Opportunities */}
+      {company.analysis && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <Card className="bg-[#FDF8F5] border-[#F0E4DA] shadow-none">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-heading font-semibold text-[#C9784E]">Dores identificadas</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2">
+                {(company.analysis.likely_pains || []).map((pain: string, i: number) => (
+                  <li key={i} className="text-sm text-[#2F3632] flex items-start gap-2">
+                    <span className="text-[#C9784E] mt-0.5">·</span>
+                    {pain}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+          <Card className="bg-[#F5F7F5] border-[#E8EDE4] shadow-none">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-heading font-semibold text-[#1D2A24]">Oportunidades</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2">
+                {(company.analysis.opportunities || []).map((opp: string, i: number) => (
+                  <li key={i} className="text-sm text-[#2F3632] flex items-start gap-2">
+                    <span className="text-[#1D2A24] mt-0.5">·</span>
+                    {opp}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Actions */}
       <div className="flex gap-3 mb-6">
         {!company.scores && (
-          <Button onClick={handleAnalyze} disabled={analyzing} className="bg-emerald-600 hover:bg-emerald-700">
-            {analyzing && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Analisar Empresa
+          <Button
+            onClick={handleAnalyze}
+            disabled={analyzing}
+            className="bg-[#C9784E] hover:bg-[#B56942] text-white font-heading font-semibold"
+          >
+            {analyzing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+            {analyzing ? "Analisando..." : "Executar diagnóstico"}
           </Button>
         )}
         {company.scores && !messages && (
-          <Button onClick={handleGenerateMessages} disabled={generating} variant="outline">
-            {generating && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Gerar Mensagens SDR
+          <Button
+            onClick={handleGenerateMessages}
+            disabled={generating}
+            variant="outline"
+            className="border-[#1D2A24] text-[#1D2A24] hover:bg-[#1D2A24] hover:text-[#F5F0E8] font-heading font-semibold"
+          >
+            {generating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <MessageCircle className="w-4 h-4 mr-2" />}
+            {generating ? "Gerando..." : "Gerar mensagens SDR"}
           </Button>
         )}
       </div>
 
+      {/* Messages */}
       {messages && (
-        <Card className="bg-zinc-900 border-zinc-800">
-          <CardHeader>
-            <CardTitle className="text-sm">Mensagens Geradas</CardTitle>
+        <Card className="bg-white border-[#E8E3D8] shadow-none mb-6">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-heading font-semibold text-[#1D2A24]">Mensagens geradas</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div>
-              <p className="text-xs text-emerald-400 font-medium mb-1">WhatsApp</p>
-              <p className="text-sm text-zinc-300 bg-zinc-800/50 p-3 rounded-md">{messages.whatsapp}</p>
-            </div>
-            <div>
-              <p className="text-xs text-blue-400 font-medium mb-1">LinkedIn</p>
-              <p className="text-sm text-zinc-300 bg-zinc-800/50 p-3 rounded-md">{messages.linkedin}</p>
-            </div>
-            <div>
-              <p className="text-xs text-amber-400 font-medium mb-1">E-mail</p>
-              <p className="text-sm text-zinc-300 bg-zinc-800/50 p-3 rounded-md whitespace-pre-wrap">{messages.email}</p>
-            </div>
+            {[
+              { label: "WhatsApp", key: "whatsapp", color: "border-[#C9784E]/20 bg-[#FDF8F5]" },
+              { label: "LinkedIn", key: "linkedin", color: "border-[#1D2A24]/10 bg-[#F5F7F5]" },
+              { label: "E-mail", key: "email", color: "border-[#A7B0A5]/20 bg-[#F5F0E8]" },
+            ].map(({ label, key, color }) => (
+              <div key={key}>
+                <p className="text-[10px] font-heading font-semibold text-[#A7B0A5] uppercase tracking-[0.08em] mb-1.5">
+                  {label}
+                </p>
+                <p className={`text-sm text-[#2F3632] p-3 rounded-md border ${color} leading-relaxed whitespace-pre-wrap`}>
+                  {(messages as any)[key]}
+                </p>
+              </div>
+            ))}
           </CardContent>
         </Card>
       )}
 
+      {/* Contacts */}
       {company.contacts && company.contacts.length > 0 && (
-        <Card className="bg-zinc-900 border-zinc-800 mt-6">
-          <CardHeader>
-            <CardTitle className="text-sm">Contatos</CardTitle>
+        <Card className="bg-white border-[#E8E3D8] shadow-none">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-heading font-semibold text-[#1D2A24]">Contatos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2">
+            <div className="space-y-1">
               {company.contacts.map((c, i) => (
-                <div key={i} className="flex items-center justify-between text-sm p-2 rounded hover:bg-zinc-800/50">
+                <div key={i} className="flex items-center justify-between text-sm py-2 px-3 rounded-md hover:bg-[#F5F0E8] transition-colors">
                   <div>
-                    <span className="text-zinc-200">{c.name}</span>
-                    <span className="text-zinc-500 ml-2">· {c.role}</span>
+                    <span className="text-[#2F3632] font-medium">{c.name}</span>
+                    <span className="text-[#A7B0A5] ml-2">{c.role}</span>
                   </div>
                   {c.decision_maker && (
-                    <Badge variant="outline" className="text-xs text-amber-400 border-amber-400/30">
+                    <Badge variant="outline" className="text-[10px] font-heading font-semibold border-[#C9784E] text-[#C9784E]">
                       Decisor
                     </Badge>
                   )}

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Link from "next/link";
-import { LayoutDashboard, Users, Kanban, Bell } from "lucide-react";
+import { LayoutDashboard, Users, Kanban, Bell, Eye } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "CSA Intelligence Hub",
-  description: "Inteligência Comercial — Clareza Operacional",
+  description: "Clareza para decisões melhores.",
 };
 
 const navItems = [
@@ -17,35 +17,53 @@ const navItems = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className="dark">
-      <body className="antialiased">
-        <div className="flex h-screen bg-zinc-950 text-zinc-100">
-          <aside className="w-56 border-r border-zinc-800 flex flex-col shrink-0">
-            <div className="p-4 border-b border-zinc-800">
-              <Link href="/" className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded bg-emerald-500 flex items-center justify-center text-xs font-bold text-black">
-                  C
+    <html lang="pt-BR">
+      <body>
+        <div className="flex h-screen bg-[#F5F0E8]">
+          {/* Sidebar */}
+          <aside className="w-60 bg-[#1D2A24] flex flex-col shrink-0">
+            {/* Logo */}
+            <div className="px-5 py-5 border-b border-[#2A3A31]">
+              <Link href="/" className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded bg-[#C9784E] flex items-center justify-center">
+                  <Eye className="w-4 h-4 text-white" strokeWidth={2.5} />
                 </div>
-                <span className="font-semibold text-sm">CSA Hub</span>
+                <div className="leading-tight">
+                  <div className="font-heading text-sm font-bold text-[#F5F0E8] tracking-tight">CSA</div>
+                  <div className="text-[10px] text-[#A7B0A5] tracking-wider uppercase">Intelligence Hub</div>
+                </div>
               </Link>
             </div>
-            <nav className="flex-1 p-3 space-y-1">
+
+            {/* Navigation */}
+            <nav className="flex-1 px-3 py-4 space-y-0.5">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 transition-colors"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-[#A7B0A5] hover:text-[#F5F0E8] hover:bg-[#2A3A31] transition-colors font-medium"
                 >
-                  <item.icon className="w-4 h-4" />
+                  <item.icon className="w-4 h-4" strokeWidth={1.5} />
                   {item.label}
                 </Link>
               ))}
             </nav>
-            <div className="p-3 border-t border-zinc-800 text-xs text-zinc-600">
-              CSA Inteligência Operacional
+
+            {/* Footer */}
+            <div className="px-5 py-4 border-t border-[#2A3A31]">
+              <p className="text-[11px] text-[#7D827E] leading-relaxed">
+                Clareza para decisões melhores.
+              </p>
+              <p className="text-[10px] text-[#5A5F5C] mt-1">
+                CSA Inteligência Operacional
+              </p>
             </div>
           </aside>
-          <main className="flex-1 overflow-auto p-6">{children}</main>
+
+          {/* Main content */}
+          <main className="flex-1 overflow-auto">
+            {children}
+          </main>
         </div>
       </body>
     </html>

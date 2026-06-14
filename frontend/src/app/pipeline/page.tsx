@@ -21,14 +21,14 @@ const STATUS_LABELS: Record<string, string> = {
   LOST: "Perdeu",
 };
 
-const COLUMN_COLORS: Record<string, string> = {
-  WON: "border-emerald-500/30",
-  LOST: "border-red-500/30",
-  MEETING: "border-blue-500/30",
-  OPPORTUNITY: "border-blue-500/30",
-  RESPONDED: "border-amber-500/30",
-  CONTACTED: "border-amber-500/30",
-  READY_TO_CONTACT: "border-violet-500/30",
+const COL_CLASSES: Record<string, string> = {
+  WON: "border-[#1D2A24]",
+  LOST: "border-[#B91C1C]/30",
+  MEETING: "border-[#1D2A24]",
+  OPPORTUNITY: "border-[#1D2A24]",
+  RESPONDED: "border-[#C9784E]",
+  CONTACTED: "border-[#C9784E]/50",
+  READY_TO_CONTACT: "border-[#2A3A31]",
 };
 
 export default function PipelinePage() {
@@ -41,49 +41,58 @@ export default function PipelinePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="text-zinc-400 p-8">Carregando...</div>;
+  if (loading) return <div className="p-8 text-[#A7B0A5] text-sm">Carregando...</div>;
   if (!data) return null;
 
   return (
-    <div className="max-w-full">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Pipeline</h1>
-        <p className="text-sm text-zinc-400 mt-1">Kanban comercial</p>
+    <div className="p-8 max-w-full">
+      <div className="mb-8">
+        <p className="text-xs tracking-[0.15em] uppercase text-[#A7B0A5] font-heading font-semibold mb-2">
+          Comercial
+        </p>
+        <h1 className="text-[clamp(26px,3.5vw,36px)] font-heading font-semibold text-[#1D2A24]">
+          Pipeline
+        </h1>
+        <p className="text-[#7D827E] text-base mt-1">
+          Acompanhe o avanço das empresas no funil comercial.
+        </p>
       </div>
 
       <div className="flex gap-4 overflow-x-auto pb-4">
         {Object.entries(data.columns).map(([status, companies]) => {
-          const borderColor = COLUMN_COLORS[status] || "border-zinc-800";
+          const borderClass = COL_CLASSES[status] || "border-[#E8E3D8]";
           return (
             <div
               key={status}
-              className={`flex-shrink-0 w-64 border ${borderColor} rounded-lg bg-zinc-900/50`}
+              className={`flex-shrink-0 w-60 border-t-2 ${borderClass} rounded-lg bg-white border border-[#E8E3D8] border-t-0`}
             >
-              <div className="p-3 border-b border-zinc-800 flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-400">
+              <div className={`pl-3 pr-4 py-3 border-b border-[#E8E3D8] flex items-center justify-between`}>
+                <span className="text-[11px] font-heading font-semibold text-[#1D2A24] uppercase tracking-[0.05em]">
                   {STATUS_LABELS[status] || status}
                 </span>
-                <Badge variant="outline" className="text-xs border-zinc-700">
+                <span className="text-xs font-heading font-bold text-[#A7B0A5]">
                   {companies.length}
-                </Badge>
+                </span>
               </div>
-              <div className="p-2 space-y-2 min-h-[200px]">
+              <div className="p-2 space-y-1.5 min-h-[200px]">
                 {companies.length === 0 ? (
-                  <p className="text-xs text-zinc-600 text-center py-4">Vazio</p>
+                  <p className="text-xs text-[#C5BFB2] text-center py-6">Vazio</p>
                 ) : (
                   companies.map((c) => (
                     <Link
                       key={c.id}
                       href={`/companies/${c.id}`}
-                      className="block p-3 rounded-md bg-zinc-800/50 hover:bg-zinc-800 border border-zinc-700/50 transition-colors"
+                      className="block px-3 py-2.5 rounded-md bg-[#F5F0E8]/50 hover:bg-[#F5F0E8] border border-transparent hover:border-[#E8E3D8] transition-all"
                     >
-                      <p className="text-sm font-medium truncate">{c.name}</p>
+                      <p className="text-sm font-medium text-[#1D2A24] truncate">
+                        {c.name}
+                      </p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs text-zinc-500">{c.city}</span>
+                        <span className="text-[11px] text-[#A7B0A5]">{c.city}</span>
                         {c.classification && (
-                          <Badge variant="outline" className="text-xs border-zinc-600 text-zinc-400">
+                          <span className={`text-[10px] font-heading font-bold ${c.classification === "A+" || c.classification === "A" ? "text-[#1D2A24]" : "text-[#C9784E]"}`}>
                             {c.classification}
-                          </Badge>
+                          </span>
                         )}
                       </div>
                     </Link>
