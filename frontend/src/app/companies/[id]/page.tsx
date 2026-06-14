@@ -248,16 +248,19 @@ export default function CompanyDetailPage() {
               { label: "WhatsApp", key: "whatsapp", color: "border-[#C9784E]/20 bg-[#FDF8F5]" },
               { label: "LinkedIn", key: "linkedin", color: "border-[#1D2A24]/10 bg-[#F5F7F5]" },
               { label: "E-mail", key: "email", color: "border-[#A7B0A5]/20 bg-[#F5F0E8]" },
-            ].map(({ label, key, color }) => (
+            ].map(({ label, key, color }) => {
+                const val = (messages as any)[key];
+                const text = typeof val === "string" ? val : val?.body ? `Assunto: ${val.subject}\n\n${val.body}` : JSON.stringify(val);
+                return (
               <div key={key}>
                 <p className="text-[10px] font-heading font-semibold text-[#A7B0A5] uppercase tracking-[0.08em] mb-1.5">
                   {label}
                 </p>
                 <p className={`text-sm text-[#2F3632] p-3 rounded-md border ${color} leading-relaxed whitespace-pre-wrap`}>
-                  {(messages as any)[key]}
+                  {text}
                 </p>
               </div>
-            ))}
+            )})}
           </CardContent>
         </Card>
       )}

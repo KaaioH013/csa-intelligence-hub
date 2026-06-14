@@ -17,23 +17,32 @@ class SDRAgent(BaseAgent):
         contact_role = data.get("contact_role", "")
 
         if self.has_ai:
-            prompt = f"""Generate outreach messages for:
+            prompt = f"""Generate outreach messages in Brazilian Portuguese for:
 Company: {name}
 Segment: {segment}
 Contact: {contact_name} ({contact_role})
 Key argument: {argument}
 Pain to explore: {pain}
 
-Return a JSON with:
-- whatsapp: casual WhatsApp message (Portuguese, 2-3 sentences, warm but professional)
-- linkedin: LinkedIn connection request note (Portuguese, 1-2 sentences, professional)
-- email: formal email (Portuguese, subject + 3-4 sentence body)
+Return ONLY valid JSON (no markdown, no ```):
+{{
+  "whatsapp": "string — casual WhatsApp message, 2-3 sentences, warm but professional, em português",
+  "linkedin": "string — LinkedIn connection request, 1-2 sentences, professional, em português",
+  "email": "string — full email with Assunto: on the first line, then blank line, then body. Do NOT return email as an object."
+}}
 
-Only return the JSON, no other text."""
+CRITICAL: all three fields must be plain strings, not objects. Email must be a single string with subject and body separated by newlines."""
             result = self.call_gemini(prompt)
             if result:
                 try:
-                    return json.loads(result)
+                    parsed = json.loads(result)
+                    # Normalize email field — Gemini sometimes returns it as {subject, body}
+                    email = parsed.get("email", "")
+                    if isinstance(email, dict):
+                        subject = email.get("subject", "")
+                        body = email.get("body", "")
+                        parsed["email"] = f"Assunto: {subject}\n\n{body}"
+                    return parsed
                 except json.JSONDecodeError:
                     pass
 
